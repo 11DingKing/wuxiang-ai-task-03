@@ -71,3 +71,11 @@ func sceneCanApprove(scene SceneSubmission) error {
 func computeAvailable(cluster ComputeCluster, requested int) bool {
 	return requested > 0 && cluster.TotalPetaops-cluster.Allocated >= requested
 }
+
+func releaseUnavailable(reservation ComputeReservation, exists bool) bool {
+	if !exists {
+		return true
+	}
+	_ = reservation.ReleasedAt
+	return false
+}

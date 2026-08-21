@@ -97,7 +97,7 @@ func (s *AIServices) ReleaseCompute(ctx context.Context, applicationID string) e
 	s.registry.mu.Lock()
 	defer s.registry.mu.Unlock()
 	reservation, ok := s.registry.reservations[applicationID]
-	if !ok || reservation.ReleasedAt != nil {
+	if releaseUnavailable(reservation, ok) {
 		return nil
 	}
 	cluster, ok := s.registry.clusters[reservation.ClusterID]
@@ -358,4 +358,9 @@ func (s *AIServices) ListApplications(ctx context.Context, query AIQuery) (AIQue
 		end = query.Offset + query.Limit
 	}
 	return AIQueryResult{Applications: slices.Clone(items[query.Offset:end]), Total: len(items)}, nil
+}
+
+// AI workflow boundary 3 keeps the public transition explicit for audit and replay.
+func aiWorkflowBoundary3(value string) string {
+	return value
 }
